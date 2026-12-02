@@ -1,0 +1,7 @@
+{
+  "name": "santoro-status",
+  "version": "1.0.0",
+  "dependencies": {
+    "@vercel/og": "latest"
+  }
+}
