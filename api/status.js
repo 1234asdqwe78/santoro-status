@@ -1,5 +1,4 @@
-import { ImageResponse } from '@vercel/og';
-
+// api/status.js : 산토로 상태창 카드 이미지 생성 (Node.js 런타임, @vercel/og)
 
 const BASE = 'https://1234asdqwe78.github.io/lkj1234l-3asdl/';
 
@@ -45,6 +44,7 @@ const h = (type, style, ...children) => ({
 });
 const img = (src, width, height) => ({ type: 'img', props: { src, width, height } });
 
+// 구글 폰트에서 필요한 글자만 잘라 받기 (한글 지원)
 async function loadFont(text) {
   const url =
     'https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&text=' +
@@ -57,10 +57,14 @@ async function loadFont(text) {
   return await res.arrayBuffer();
 }
 
+// 밑줄은 띄어쓰기로, 길이는 30자까지
 const fix = (v, d = '') => (v || d).replace(/_/g, ' ').slice(0, 30);
 
 export async function GET(request) {
   try {
+    // 불러오기 단계의 오류도 화면에 글자로 보이도록 try 안에서 불러옴
+    const { ImageResponse } = await import('@vercel/og');
+
     const q = new URL(request.url).searchParams;
     const date = fix(q.get('d'), '1947년 12월 25일');
     const user = fix(q.get('u'), '산토로');
@@ -68,7 +72,7 @@ export async function GET(request) {
     const body = fix(q.get('b'), '미상');
     const state = fix(q.get('s'), '미상');
 
-    // c=id~관계~위치~상태~마지막만남~역할(선택)
+    // c=id~관계~위치~상태~마지막만남~역할(선택)  (최대 6명)
     const cards = await Promise.all(
       q
         .getAll('c')
@@ -99,6 +103,7 @@ export async function GET(request) {
     for (let i = 0; i < cards.length; i += 3) rows.push(cards.slice(i, i + 3));
     const height = 270 + rows.length * 570 + 20;
 
+    // 화면에 쓰일 글자만 모아 폰트 요청
     const all =
       [date, user, loc, body, state, '위치몸상태현재관계마지막만남'].join('') +
       cards.map((c) => [c.name, c.role, c.rel, c.pos, c.st, c.last].join('')).join('') +
@@ -120,7 +125,9 @@ export async function GET(request) {
             alignItems: 'center',
             justifyContent: 'center',
           },
-          c.img ? img(c.img, 248, 330) : h('div', { display: 'flex', fontSize: 90 }, c.name.slice(0, 1))
+          c.img
+            ? img(c.img, 248, 330)
+            : h('div', { display: 'flex', fontSize: 90 }, c.name.slice(0, 1))
         ),
         h('div', { display: 'flex', fontSize: 26, marginTop: 8 }, c.name),
         h('div', { display: 'flex', fontSize: 18, color: '#5a5448' }, c.role),
@@ -192,6 +199,9 @@ export async function GET(request) {
       fonts: [{ name: 'NotoSerifKR', data: font, weight: 700, style: 'normal' }],
     });
   } catch (e) {
-    return new Response('error: ' + e.message, { status: 500 });
+    return new Response(
+      'error: ' + e.message + '\n' + String(e.stack).slice(0, 600),
+      { status: 500 }
+    );
   }
 }
