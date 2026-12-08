@@ -193,10 +193,21 @@ export async function GET(request) {
       ...rowEls
     );
 
-    return new ImageResponse(root, {
+    const res = new ImageResponse(root, {
       width: 900,
       height,
       fonts: [{ name: 'NotoSerifKR', data: font, weight: 700, style: 'normal' }],
+    });
+    // 브라우저·채팅에서 이미지로 인식되도록 형식을 명시
+    const buf = await res.arrayBuffer();
+    if (!buf.byteLength) throw new Error('empty image');
+    return new Response(buf, {
+      status: 200,
+      headers: {
+        'content-type': 'image/png',
+        'content-disposition': 'inline; filename="status.png"',
+        'cache-control': 'public, max-age=0, s-maxage=600',
+      },
     });
   } catch (e) {
     return new Response(
