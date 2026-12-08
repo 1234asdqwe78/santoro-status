@@ -1,6 +1,5 @@
 import { ImageResponse } from '@vercel/og';
 
-export const config = { runtime: 'edge' };
 
 const BASE = 'https://1234asdqwe78.github.io/lkj1234l-3asdl/';
 
@@ -60,7 +59,7 @@ async function loadFont(text) {
 
 const fix = (v, d = '') => (v || d).replace(/_/g, ' ').slice(0, 30);
 
-export default async function handler(request) {
+export async function GET(request) {
   try {
     const q = new URL(request.url).searchParams;
     const date = fix(q.get('d'), '1947년 12월 25일');
