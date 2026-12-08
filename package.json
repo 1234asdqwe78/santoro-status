@@ -6,6 +6,6 @@
     "node": "22.x"
   },
   "dependencies": {
-    "@vercel/og": "latest"
+    "@vercel/og": "0.11.1"
   }
 }
